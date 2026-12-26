@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tofu vs Chef</title>
+  <meta name="description" content="Slide a stubborn block of tofu down a wooden board and dodge every blade swing to reach the chef intact.">
+  <meta name="theme-color" content="#0b0a09">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0a09'/%3E%3Cpath d='M8 7h16v18H8z' fill='%23f1e9d8'/%3E%3Cpath d='M4 25 28 9' stroke='%230b0a09' stroke-width='2.4'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    html,body{margin:0;height:100%;background:#0b0a09;color:#f2ede2;overflow:hidden;color-scheme:dark}
+    [hidden]{display:none!important}
+    #stage{position:fixed;inset:0;width:100%;height:100%;display:block}
+    #load{position:fixed;inset:0;z-index:6;display:grid;place-content:center;gap:14px;background:#0b0a09;color:#b3aa9a;text-align:center;font:500 13px/1.7 system-ui,sans-serif;letter-spacing:.2em;transition:opacity .8s}
+    #load p{margin:0}
+    #load i{display:block;width:160px;height:1px;background:#3a352e}
+    #load b{display:block;width:100%;height:1px;background:#f2ede2;transform-origin:0;transform:scaleX(0);transition:transform .3s}
+    #load.off{opacity:0;pointer-events:none}
+    body[data-view="load"] #mute,body[data-view="load"] #say{opacity:0;pointer-events:none}
+  </style>
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body data-view="load">
+  <canvas id="stage" tabindex="0" role="application" aria-label="Tofu vs Chef: slide left and right or use the arrow keys to dodge incoming blade lines along the cutting board."></canvas>
+
+  <div id="load"><p>Prepping</p><i><b></b></i></div>
+
+  <div id="hud" hidden aria-hidden="true">
+    <p id="left"><b>100.0</b><span>%</span></p>
+    <p id="cm"><span>To go</span><b>300</b><span>cm</span></p>
+    <div id="road"><i></i></div>
+  </div>
+  <p id="say" aria-live="polite"></p>
+  <p id="hint" hidden>
+    <svg viewBox="0 0 120 24" aria-hidden="true">
+      <path d="M2 12H118M2 12l9-8M2 12l9 8M118 12l-9-8M118 12l-9 8"/>
+    </svg>
+    <span>Slide left and right</span>
+  </p>
+  <button id="mute" type="button" aria-pressed="false" aria-label="Mute">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path class="box" d="M4 9.5v5h3.4L12 18.6V5.4L7.4 9.5z"/>
+      <path class="wave" d="M15.2 9a4.2 4.2 0 0 1 0 6M17.8 6.6a7.6 7.6 0 0 1 0 10.8"/>
+      <path class="off" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/>
+    </svg>
+  </button>
+
+  <main id="title" hidden>
+    <h1 translate="no"><span>TOFU</span><span>VS CHEF</span></h1>
+    <button id="creditsBtn" type="button">Credits</button>
+    <select id="qual" translate="no" aria-label="Graphics quality">
+      <option value="0">High</option>
+      <option value="1">Mid</option>
+      <option value="2">Low</option>
+    </select>
+    <div class="act">
+      <div id="chefs" role="radiogroup" aria-label="Choose a chef"></div>
+      <p class="lead">Sprint the cutting board.<br>Keep as much tofu intact as you can.</p>
+      <p id="best" hidden></p>
+      <button id="go" class="main" type="button">Start</button>
+      <div class="sub">
+        <button id="open" type="button">Practice &amp; Log</button>
+      </div>
+    </div>
+  </main>
+
+  <section id="result" hidden aria-label="Result">
+    <p id="what"></p>
+    <p id="big"><b></b><span></span></p>
+    <p id="record"></p>
+    <button id="again" class="main" type="button">Play again</button>
+    <div class="sub">
+      <button id="share" type="button">Copy Result</button>
+      <button id="home" type="button">Title</button>
+    </div>
+  </section>
+
+  <p id="heard" aria-live="polite"></p>
+  <button id="resume" type="button" hidden>Tap to resume</button>
+
+  <dialog id="book" aria-labelledby="bookName">
+    <header>
+      <h2 id="bookName" tabindex="-1">Practice &amp; Log</h2>
+      <button class="close" type="button" aria-label="Close"></button>
+    </header>
+    <h3>Practice from a section</h3>
+    <div id="zones"></div>
+    <h3>Hits taken <small>median of last 10 runs</small></h3>
+    <table id="sums"></table>
+    <h3>Recent runs</h3>
+    <ol id="runs"></ol>
+    <p class="fine">
+      <span id="bookFine">Stored locally in this browser only. Practice runs do not count toward your best record.</span>
+      <button id="copy" type="button">Copy as text</button>
+      <button id="wipe" type="button">Clear log</button>
+    </p>
+  </dialog>
+
+  <dialog id="credits" aria-labelledby="creditsTitle">
+    <header>
+      <h2 id="creditsTitle" tabindex="-1">Credits</h2>
+      <button class="close" type="button" aria-label="Close"></button>
+    </header>
+    <h3>3D Models (Sketchfab)</h3>
+    <ul class="credit-list">
+      <li><b>Hero Chef Character</b><span>Original (Hy3D / Blender Rigged)</span></li>
+      <li><b>Yanagiba Blade</b><span>Adrian.Katrycz</span></li>
+      <li><b>Katana</b><span>joanlahots</span></li>
+      <li><b>Cleaver</b><span>FlukierJupiter</span></li>
+      <li><b>Samurai Helmet (Hard)</b><span>3DWorkbench</span></li>
+      <li><b>Kabuto Helmet (Very hard)</b><span>MVala</span></li>
+      <li><b>Ceramic Bowl</b><span>Sketchfab #5ab8fdff37ff4e4ebc9e658362499787</span></li>
+      <li><b>Matcha Bowl</b><span>visionfountain</span></li>
+      <li><b>Sake &amp; Whisky Bottles</b><span>VRC-IW</span></li>
+      <li><b>Kitchen Utensil Rail</b><span>Jerovdl</span></li>
+      <li><b>Copper Pots &amp; Pans</b><span>SecretImbecile</span></li>
+      <li><b>Hinoki Counter Surface</b><span>Original (Seamless Generated)</span></li>
+    </ul>
+    <h3>Rendering &amp; Libraries</h3>
+    <ul class="credit-list">
+      <li><b>3D Engine</b><span>Three.js (MIT)</span></li>
+      <li><b>Shader &amp; Post-FX Reference</b><span>ChetasLua / three-swords</span></li>
+    </ul>
+    <p class="fine">
+      Third-party 3D assets are credited to their respective Sketchfab authors under their published licenses. Please verify each license before commercial redistribution.
+    </p>
+  </dialog>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+node_modules
+dist
+.reanimate
+.agents
+*.local
+*.log
+*.blend
+*.blend1
+.env
+.env.*
+.DS_Store
+Thumbs.db
