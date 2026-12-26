@@ -1,5 +1,7 @@
 # Tofu vs Chef
 
+![Tofu vs Chef gameplay preview](docs/preview.jpg)
+
 A fast 3D cutting-board slicing survival game built with **Three.js**, **TypeScript**, and **Vite**.
 
 Sprint down a freshly planed Japanese *hinoki* cypress counter and keep as much tofu intact as you can across three difficulty modes:
@@ -27,3 +29,4 @@ npm run preview
 ## Credits
 
 See [CREDITS.md](CREDITS.md) for 3D asset attributions and library credits.
+
